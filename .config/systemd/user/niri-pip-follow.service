@@ -1,0 +1,10 @@
+[Unit]
+Description=Firefox Picture-in-Picture workspace following
+BindsTo=niri.service
+After=niri.service
+PartOf=graphical-session.target
+
+[Service]
+ExecStart=/home/tod/.local/bin/niri-pip-follow
+Restart=on-failure
+RestartSec=2

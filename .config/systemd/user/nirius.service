@@ -1,0 +1,10 @@
+[Unit]
+Description=Nirius scratchpad and manual workspace following
+BindsTo=niri.service
+After=niri.service
+PartOf=graphical-session.target
+
+[Service]
+ExecStart=/usr/bin/flock --nonblock --no-fork %t/niriusd.lock /home/tod/.cargo/bin/niriusd
+Restart=on-failure
+RestartSec=2

@@ -1,0 +1,6 @@
+#!/bin/sh
+# Allow only one compositor-launched warpd instance at a time.
+lock_file="${XDG_RUNTIME_DIR:-/tmp}/warpd-sway.lock"
+exec 9>"$lock_file"
+flock -n 9 || exit 0
+exec /usr/bin/warpd "$@"

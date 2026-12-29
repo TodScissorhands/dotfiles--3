@@ -1,0 +1,180 @@
+#!/usr/bin/python3
+"""Follow native Firefox PiP by Niri window ID; no focus changes or polling."""
+import fcntl
+import json
+import os
+from pathlib import Path
+import selectors
+import socket
+import sys
+
+RUNTIME = Path(os.environ["XDG_RUNTIME_DIR"])
+CONTROL = RUNTIME / "niri-pip-follow.sock"
+# Window IDs are only meaningful within this compositor session.
+STATE = RUNTIME / (Path(os.environ["NIRI_SOCKET"]).name + ".pip-paused.json")
+
+
+def is_pip(window):
+    return window.get("app_id") == "firefox" and window.get("title") == "Picture-in-Picture"
+
+
+def connect():
+    stream = socket.socket(socket.AF_UNIX)
+    stream.settimeout(3)
+    stream.connect(os.environ["NIRI_SOCKET"])
+    return stream
+
+
+def request(message):
+    with connect() as stream:
+        stream.sendall(json.dumps(message).encode() + b"\n")
+        with stream.makefile("rb") as reader:
+            reply = json.loads(reader.readline())
+    if "Err" in reply:
+        raise RuntimeError(reply["Err"])
+    return reply["Ok"]
+
+
+def toggle():
+    # Resolve once at invocation, then send the explicit ID. Never focus PiP to
+    # use Nirius's focused-window-only toggle (which would race other clients).
+    windows = request("Windows")["Windows"]
+    focused = next((w for w in windows if w["is_focused"]), None)
+    if not focused or not is_pip(focused):
+        os.execv("/home/tod/.cargo/bin/nirius", ["nirius", "toggle-follow-mode"])
+    with socket.socket(socket.AF_UNIX) as stream:
+        stream.settimeout(3)
+        stream.connect(str(CONTROL))
+        stream.sendall(json.dumps({"toggle": focused["id"]}).encode() + b"\n")
+        with stream.makefile("rb") as reader:
+            reply = json.loads(reader.readline())
+    if "error" in reply:
+        raise RuntimeError(reply["error"])
+    print(reply["status"])
+
+
+def run():
+    # Held for the process lifetime, including across exec by duplicate starts.
+    with (RUNTIME / "niri-pip-follow.lock").open("w") as lock:
+        try:
+            fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except BlockingIOError:
+            return
+        CONTROL.unlink(missing_ok=True)
+        with socket.socket(socket.AF_UNIX) as control, connect() as events:
+            control.bind(str(CONTROL))
+            os.chmod(CONTROL, 0o600)
+            control.listen(4)
+            events.sendall(b'"EventStream"\n')
+            events.settimeout(None)
+            with selectors.DefaultSelector() as selector:
+                selector.register(events, selectors.EVENT_READ)
+                selector.register(control, selectors.EVENT_READ)
+                try:
+                    paused = set(json.loads(STATE.read_text()))
+                except FileNotFoundError:
+                    paused = set()
+                windows = {}
+                workspace = None
+                buffer = b""
+
+                def save():
+                    STATE.write_text(json.dumps(sorted(paused)))
+
+                def follow():
+                    if workspace is None:
+                        return
+                    for wid, window in windows.items():
+                        if wid in paused or not window.get("is_floating"):
+                            continue
+                        if window.get("workspace_id") == workspace:
+                            continue
+                        reply = request({"Action": {"MoveWindowToWorkspace": {
+                            "window_id": wid, "reference": {"Id": workspace}, "focus": False
+                        }}})
+                        # Wait for IPC events to update positions; do not guess state.
+                        print(f"Following PiP {wid} to workspace {workspace}: {reply}", flush=True)
+
+                def update(window):
+                    wid = window["id"]
+                    if is_pip(window):
+                        if wid not in windows:
+                            print(f"Tracking PiP {wid}", flush=True)
+                        windows[wid] = window
+                    else:
+                        windows.pop(wid, None)
+                        if wid in paused:
+                            paused.discard(wid)
+                            save()
+
+                while True:
+                    for key, _ in selector.select():
+                        if key.fileobj is control:
+                            with control.accept()[0] as client:
+                                client.settimeout(2)
+                                try:
+                                    with client.makefile("rb") as reader:
+                                        wid = json.loads(reader.readline(4096))["toggle"]
+                                    # Revalidate against Niri, not the event cache.
+                                    current = request("Windows")["Windows"]
+                                    window = next((w for w in current if w["id"] == wid and is_pip(w)), None)
+                                    if window is None:
+                                        raise ValueError("PiP window has closed")
+                                    update(window)
+                                    if wid in paused:
+                                        paused.remove(wid)
+                                    else:
+                                        paused.add(wid)
+                                    save()
+                                    status = f"PiP {wid} follow {'paused' if wid in paused else 'enabled'}"
+                                    client.sendall(json.dumps({"status": status}).encode() + b"\n")
+                                    print(status, flush=True)
+                                    follow()
+                                except (OSError, ValueError, KeyError, RuntimeError) as error:
+                                    client.sendall(json.dumps({"error": str(error)}).encode() + b"\n")
+                            continue
+                        data = events.recv(65536)
+                        if not data:
+                            return
+                        buffer += data
+                        while b"\n" in buffer:
+                            line, buffer = buffer.split(b"\n", 1)
+                            event = json.loads(line)
+                            if "Err" in event:
+                                raise RuntimeError(event["Err"])
+                            if "WindowsChanged" in event:
+                                windows.clear()
+                                for window in event["WindowsChanged"]["windows"]:
+                                    update(window)
+                                paused.intersection_update(windows)
+                                save()
+                            elif "WindowOpenedOrChanged" in event:
+                                update(event["WindowOpenedOrChanged"]["window"])
+                            elif "WindowClosed" in event:
+                                wid = event["WindowClosed"]["id"]
+                                if windows.pop(wid, None) is not None:
+                                    print(f"Stopped tracking PiP {wid}", flush=True)
+                                if wid in paused:
+                                    paused.remove(wid)
+                                    save()
+                            elif "WorkspacesChanged" in event:
+                                workspace = next((w["id"] for w in event["WorkspacesChanged"]["workspaces"] if w["is_focused"]), None)
+                            elif "WorkspaceActivated" in event:
+                                if event["WorkspaceActivated"]["focused"]:
+                                    workspace = event["WorkspaceActivated"]["id"]
+                            else:
+                                continue
+                            follow()
+
+
+if __name__ == "__main__":
+    try:
+        if sys.argv[1:] == ["toggle"]:
+            toggle()
+        elif not sys.argv[1:]:
+            run()
+        else:
+            raise ValueError("Usage: niri-pip-follow [toggle]")
+    except (OSError, ValueError, KeyError, RuntimeError) as error:
+        print(f"niri-pip-follow: {error}", file=sys.stderr)
+        sys.exit(1)

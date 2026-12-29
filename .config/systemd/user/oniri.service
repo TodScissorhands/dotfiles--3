@@ -1,0 +1,10 @@
+[Unit]
+Description=Automatically maximize sole Niri windows
+BindsTo=niri.service
+After=niri.service
+PartOf=graphical-session.target
+
+[Service]
+ExecStart=/home/tod/.local/bin/oniri --tiling-layout
+Restart=on-failure
+RestartSec=2
