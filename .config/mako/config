@@ -1,16 +1,44 @@
 # Mako notification configuration
-# Core styling and typography
+# Tailored for Niri Wayland compositor with Pywal semantic colors
+
+# Typography and formatting
 font=GeistMono Nerd Font Mono 10
-width=360
-height=160
-margin=14
-padding=10
-border-size=1
-border-radius=4
-default-timeout=5000
+format=<b>%s</b>\n%b
+text-alignment=left
+markup=1
+
+# Layout and geometry
+width=380
+height=180
+anchor=top-right
+layer=overlay
+outer-margin=34,16,0,0
+margin=0,0,8,0
+padding=12,16
+
+# Border styling (matches Niri floating window and Fuzzel geometry)
+border-size=2
+border-radius=0
+
+# Icons
 icons=1
 max-icon-size=48
-layer=top
+icon-location=left
+icon-border-radius=0
+
+# Behavior and history
+default-timeout=5000
+ignore-timeout=0
+max-visible=5
+sort=-time
+history=1
+max-history=20
+actions=1
+
+# Interactive bindings
+on-button-left=invoke-default-action
+on-button-middle=dismiss-all
+on-button-right=dismiss
 
 # Dynamic pywal semantic colors
 include=~/.cache/wal/mako.conf

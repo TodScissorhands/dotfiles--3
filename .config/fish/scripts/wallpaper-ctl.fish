@@ -101,6 +101,9 @@ function apply_and_sync
     if pgrep -x mako >/dev/null
         command makoctl reload >/dev/null 2>&1 &
     end
+    if pgrep -x swaync >/dev/null
+        command swaync-client --reload-css --skip-wait >/dev/null 2>&1 &
+    end
     "$lock_sync"; or fail "could not mirror the desktop image to the lockscreen"
     # The compositor may leave stale session variables in the user manager;
     # prefer the live Niri IPC socket, then the live Sway fallback.

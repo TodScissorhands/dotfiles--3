@@ -21,3 +21,18 @@
     min-width: 0;
     opacity: 0;
 }
+
+#custom-notification {
+    margin: 0 2px;
+    padding: 0 5px;
+    color: @light4;
+}
+
+#custom-notification.notification {
+    color: @accent;
+}
+
+#custom-notification.dnd-notification,
+#custom-notification.dnd-none {
+    color: @light2;
+}

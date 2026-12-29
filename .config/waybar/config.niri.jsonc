@@ -18,7 +18,7 @@
   "group/right": {
     "orientation": "horizontal",
     "spacing": 0,
-    "modules": ["pulseaudio", "bluetooth", "network", "battery", "custom/power-draw", "custom/sysinfo", "custom/warm-light"]
+    "modules": ["pulseaudio", "bluetooth", "network", "battery", "custom/power-draw", "custom/sysinfo", "custom/warm-light", "custom/notification"]
   },
 
   "niri/workspaces": {
@@ -91,6 +91,26 @@
     "return-type": "json",
     "interval": 10,
     "on-click": "/home/tod/.local/bin/wlsunset-toggle --toggle"
+  },
+  "custom/notification": {
+    "format": "{icon}",
+    "format-icons": {
+      "notification": "󱅫",
+      "none": "󰂜",
+      "dnd-notification": "󰂠",
+      "dnd-none": "󰪓",
+      "inhibited-notification": "󰂛",
+      "inhibited-none": "󰪑",
+      "dnd-inhibited-notification": "󰂛",
+      "dnd-inhibited-none": "󰪑"
+    },
+    "return-type": "json",
+    "exec": "swaync-client -swb",
+    "restart-interval": 2,
+    "on-click": "swaync-client --toggle-panel --skip-wait",
+    "on-click-right": "swaync-client --toggle-dnd --skip-wait",
+    "escape": true,
+    "tooltip": true
   },
   "custom/power": {
     "format": "",
