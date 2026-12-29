@@ -31,6 +31,11 @@ if status is-interactive
     alias la='eza --all --long --group-directories-first --icons=auto --git'
     alias cat='bat'
     alias zed='zeditor'
+
+    #Atuin - searchable command history
+    if command -q atuin 
+	    atuin init fish --disable-up-arrow --disable-ai | source
+	end
 end
 
 if command -q zoxide
@@ -47,3 +52,14 @@ end
 function sqlplus
     rlwrap -a -H ~/.sqlplus_history /usr/bin/sqlplus $argv
 end
+
+# pnpm
+set -gx PNPM_HOME '/home/tod/.local/share/pnpm'
+if test "$PATH[1]" != "$PNPM_HOME/bin"
+  set -gx PATH "$PNPM_HOME/bin" $PATH
+end
+# pnpm end
+
+
+# Added by Antigravity CLI installer
+set -gx PATH "/home/tod/.local/bin" $PATH
