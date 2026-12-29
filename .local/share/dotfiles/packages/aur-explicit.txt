@@ -1,5 +1,12 @@
+bottles
+brave-bin
 claude-code
+clio-reader-bin
+fetch-git
+libfprint-tod
 oracle-instantclient-sqlplus
 packettracer
+synaptics-00e7-fpdrv
+warpd-git
+xdg-desktop-portal-termfilechooser
 yay-bin
-yay-bin-debug
