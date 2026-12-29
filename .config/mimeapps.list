@@ -22,6 +22,9 @@ application/x-extension-xht=userapp-Firefox-1J6KV3.desktop
 image/png=imv.desktop
 image/jpeg=imv.desktop
 audio/flac=vlc.desktop
+x-scheme-handler/halo=halo-ce-universal-halo.desktop
+x-scheme-handler/discord-1553978809840050229=halo-ce-universal-discord-1553978809840050229.desktop
+x-scheme-handler/claude-cli=claude-code-url-handler.desktop
 
 [Added Associations]
 x-scheme-handler/http=userapp-Firefox-1J6KV3.desktop;
@@ -34,3 +37,4 @@ application/x-extension-shtml=userapp-Firefox-1J6KV3.desktop;
 application/xhtml+xml=userapp-Firefox-1J6KV3.desktop;
 application/x-extension-xhtml=userapp-Firefox-1J6KV3.desktop;
 application/x-extension-xht=userapp-Firefox-1J6KV3.desktop;
+application/epub+zip=firefox.desktop;
