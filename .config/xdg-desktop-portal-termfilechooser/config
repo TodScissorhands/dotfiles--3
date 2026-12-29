@@ -1,2 +1,6 @@
 [filechooser]
-env=TERMCMD=/usr/bin/ghostty --title=FileUploadPicker -e
+cmd=yazi-wrapper.sh
+default_dir=$HOME
+open_mode=last
+env=TERMCMD=kitty --class file-picker
+
