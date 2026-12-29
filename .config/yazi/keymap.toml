@@ -49,3 +49,13 @@ desc = "Multi-view: copy selected files to next view"
 on = [ "<F6>" ]
 run = "plugin multi-view move_to"
 desc = "Multi-view: move selected files to next view"
+
+[[mgr.prepend_keymap]]
+on = "<C-c>"
+run = "plugin ucp copy"
+desc = "Copy selected files"
+
+[[mgr.prepend_keymap]]
+on = "<C-v>"
+run = "plugin ucp paste"
+desc = "Paste files"
