@@ -81,3 +81,31 @@ Niri starts `oniri`, `nirius` and `niri-pip-follow` itself, so they do not need 
 ### 5. Generate the colors
 
 Log in to Niri and choose a wallpaper with `Mod+Alt+W`. This generates the theme files in `~/.cache/wal` that several configs include.
+
+## Alienware 15 (DA15260)
+
+The `alienware` branch targets this laptop. The package lists came from an AMD HP laptop, so skip its AMD and fingerprint packages:
+
+- AMD: `amd-ucode`, `amdgpu_top`, `lib32-vulkan-radeon`, `vulkan-radeon`, `xf86-video-amdgpu`
+- HP fingerprint reader: `fprintd` (official), `libfprint-tod` and `synaptics-00e7-fpdrv` (AUR)
+
+```bash
+cd ~/.local/share/dotfiles
+grep -vxE 'amd-ucode|amdgpu_top|(lib32-)?vulkan-radeon|xf86-video-amdgpu|fprintd' packages/pacman-explicit.txt | sudo pacman -S --needed -
+grep -vxE 'libfprint-tod|synaptics-00e7-fpdrv' packages/aur-explicit.txt | yay -S --needed -
+```
+
+Waybar uses GeistMono Nerd Font, which is not in the package lists:
+
+```bash
+sudo pacman -S --needed otf-geist-mono-nerd
+```
+
+Install the two system files. `alienware.conf` sets `alienware_wmi` options that force platform profile and fan/temperature sensor support. `90-platform-profile.rules` lets the `wheel` group change profiles without a password, which `Mod+F7`/`F8`/`F9` need.
+
+```bash
+sudo install -m644 ~/.local/share/dotfiles/system/alienware.conf /etc/modprobe.d/
+sudo install -m644 ~/.local/share/dotfiles/system/90-platform-profile.rules /etc/udev/rules.d/
+```
+
+Reboot to apply both.

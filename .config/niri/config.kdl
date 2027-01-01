@@ -2,7 +2,7 @@
 prefer-no-csd
 
 // Independent Niri configuration; ~/.config/sway/config remains the fallback.
-// Validated with Niri 26.04. Do not assume Sway's tree layout or IPC semantics.
+// Validated with Niri 26.12. Do not assume Sway's tree layout or IPC semantics.
 
 // Keep the active Sway keyboard defaults: US layout, 600 ms delay, 25 Hz.
 // Mouse settings are intentionally not configured.
@@ -29,9 +29,9 @@ input {
     // No mouse configuration is added here.
 }
 
-// Preserve the observed 125% scale and inherit the monitor's preferred mode.
+// Use a 115% scale and inherit the monitor's preferred mode.
 output "eDP-1" {
-    scale 1.25
+    scale 1.15
 }
 
 // Niri has one gap value (not separate inner/outer values).
@@ -175,10 +175,11 @@ window-rule {
     clip-to-geometry true
 }
 
-// Enable efficient xray blur behind transparent Ghostty windows.
+// Enable efficient xray blur behind transparent Ghostty and kitty windows.
 // Accept both Ghostty app IDs used by the original rules.
 window-rule {
     match app-id=r#"^(com\.mitchellh\.)?ghostty$"#
+    match app-id="^kitty$"
     background-effect {
         blur true
         xray false
@@ -312,9 +313,6 @@ binds {
     XF86AudioMicMute allow-when-locked=true { spawn "pactl" "set-source-mute" "@DEFAULT_SOURCE@" "toggle"; }
     XF86MonBrightnessDown allow-when-locked=true { spawn "brightnessctl" "set" "5%-"; }
     XF86MonBrightnessUp allow-when-locked=true { spawn "brightnessctl" "set" "+5%"; }
-    // Support plain F2/F3 as well as the Fn-layer brightness keysyms.
-    F2 allow-when-locked=true { spawn "brightnessctl" "set" "5%-"; }
-    F3 allow-when-locked=true { spawn "brightnessctl" "set" "+5%"; }
 
     // Guard media controls so they act only while the RMPC terminal is open.
     XF86AudioPlay allow-when-locked=true { spawn "/home/tod/.local/bin/rmpc-session" "media" "togglepause"; }
@@ -325,6 +323,12 @@ binds {
     F9 allow-when-locked=true { spawn "/home/tod/.local/bin/rmpc-session" "media" "play"; }
     F10 allow-when-locked=true { spawn "/home/tod/.local/bin/rmpc-session" "media" "togglepause"; }
     F11 allow-when-locked=true { spawn "/home/tod/.local/bin/rmpc-session" "media" "next"; }
+
+    // Firmware power profiles (alienware-wmi). Quiet also turns off the keyboard
+    // backlight when the kernel exposes one.
+    Mod+F7 allow-when-locked=true hotkey-overlay-title="Power profile: quiet" { spawn "/home/tod/.local/bin/platform-profile-set" "quiet"; }
+    Mod+F8 allow-when-locked=true hotkey-overlay-title="Power profile: balanced" { spawn "/home/tod/.local/bin/platform-profile-set" "balanced"; }
+    Mod+F9 allow-when-locked=true hotkey-overlay-title="Power profile: balanced-performance" { spawn "/home/tod/.local/bin/platform-profile-set" "balanced-performance"; }
 
     // Preserve screenshot names, destination and clipboard behavior.
     Mod+P { spawn-sh "dir=/home/tod/Pictures/Screenshots; mkdir -p \"$dir\"; file=\"$dir/Screenshot-$(date +%F-%H%M%S).png\"; grim -g \"$(slurp)\" \"$file\" && wl-copy --type image/png < \"$file\""; }

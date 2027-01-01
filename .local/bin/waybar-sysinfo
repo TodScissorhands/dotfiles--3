@@ -3,7 +3,7 @@
 # Upstream: dwmblocks text output + notify-send on click.
 # This version: Waybar JSON with tooltip for the detail view.
 
-SENSORS_OUT=$(sensors 2>/dev/null)
+SENSORS_OUT=$(sensors "coretemp-*" "nvme-*" 2>/dev/null)
 
 # --- CPU temp (upstream pattern: Tctl / Tdie / Package id / Core 0 / temp1) ---
 CPU_TEMP=$(printf '%s\n' "$SENSORS_OUT" | awk '
@@ -39,7 +39,7 @@ UP=$(uptime -p | sed 's/^up //')
 DISK=$(df -h / | awk 'NR==2 { printf "%s free / %s (%s)", $4, $2, $5 }')
 
 # --- Power ---
-POWER=$(upower -i /org/freedesktop/UPower/devices/battery_BAT1 2>/dev/null | awk -F':[[:space:]]*' '/energy-rate:/ {printf "%.1f W", $2; exit}')
+POWER=$(upower -i /org/freedesktop/UPower/devices/battery_BAT0 2>/dev/null | awk -F':[[:space:]]*' '/energy-rate:/ {printf "%.1f W", $2; exit}')
 [ -z "$POWER" ] && POWER="N/A"
 
 # --- Bar text: display ONLY the icon  ---

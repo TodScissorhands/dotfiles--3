@@ -1,0 +1,2 @@
+# Let members of wheel change the firmware power profile without a password.
+ACTION=="add|change", SUBSYSTEM=="platform-profile", RUN+="/usr/bin/chgrp wheel /sys%p/profile", RUN+="/usr/bin/chmod g+w /sys%p/profile"

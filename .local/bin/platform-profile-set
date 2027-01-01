@@ -1,0 +1,33 @@
+#!/bin/sh
+# Set the firmware power profile: quiet, balanced or balanced-performance.
+# Needs the udev rule in ~/.local/share/dotfiles/system/ for write access.
+profile=$1
+case $profile in
+    quiet|balanced|balanced-performance) ;;
+    *) echo "usage: platform-profile-set {quiet|balanced|balanced-performance}" >&2; exit 2 ;;
+esac
+
+fail() {
+    echo "platform-profile-set: $1" >&2
+    notify-send -u critical "Power profile" "$1"
+    exit 1
+}
+
+found=
+for dir in /sys/class/platform-profile/*; do
+    [ -e "$dir/profile" ] || continue
+    grep -qw -- "$profile" "$dir/choices" || continue
+    [ -w "$dir/profile" ] || fail "No write access to $dir/profile (udev rule missing?)"
+    echo "$profile" > "$dir/profile" || fail "Could not set $profile"
+    found=1
+done
+[ -n "$found" ] || fail "No device supports $profile"
+
+note=$profile
+if [ "$profile" = quiet ]; then
+    for led in /sys/class/leds/*kbd_backlight*; do
+        [ -e "$led/brightness" ] || continue
+        brightnessctl -q -c leds -d "${led##*/}" set 0 || note="$note (keyboard backlight failed)"
+    done
+fi
+notify-send -t 1500 -h string:x-canonical-private-synchronous:platform-profile "Power profile" "$note"
