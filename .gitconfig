@@ -5,3 +5,9 @@
 	helper = store
 [alias]
 	dotfiles = !git --git-dir=$HOME/.dotfiles --work-tree=$HOME
+[credential "https://github.com"]
+	helper = 
+	helper = !/usr/bin/gh auth git-credential
+[credential "https://gist.github.com"]
+	helper = 
+	helper = !/usr/bin/gh auth git-credential
