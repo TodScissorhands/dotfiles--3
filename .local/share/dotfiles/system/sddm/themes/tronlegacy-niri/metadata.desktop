@@ -1,0 +1,10 @@
+[SddmGreeterTheme]
+Name=Tron: Legacy Sway
+Description=Tron: Legacy styled SDDM theme for Sway
+Author=Tod Scissorhands
+Type=sddm-theme
+ComponentName=Main.qml
+MainScript=Main.qml
+Theme-API=2.0
+Version=1.0
+License=MIT

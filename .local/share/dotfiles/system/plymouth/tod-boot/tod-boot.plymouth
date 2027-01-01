@@ -1,0 +1,8 @@
+[Plymouth Theme]
+Name=Tod Boot
+Description=Tod boot logo
+ModuleName=script
+
+[script]
+ImageDir=/usr/share/plymouth/themes/tod-boot
+ScriptFile=/usr/share/plymouth/themes/tod-boot/tod-boot.script
